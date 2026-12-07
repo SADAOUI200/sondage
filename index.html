@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استبيان تقييم جودة التكوين</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--b:#2f6f73;--bg:#f4f7f5;--c:#fffefb;--t:#2a3a3f;--m:#6f7f82;--ln:#dfe7e4;--soft:#e8f1ee;--er:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.8}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:14px;padding:20px;box-shadow:0 1px 6px rgba(47,111,115,.07);margin-bottom:14px}
+h1{font-size:22px;margin:0 0 6px;color:var(--b)}h2{font-size:18px;margin:0 0 4px;color:var(--b)}h3{font-size:16px;margin:18px 0 8px}
+.m{color:var(--m);font-size:14px}.bar{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--b);transition:.3s}
+.row{padding:10px 8px;border-bottom:1px solid var(--ln)}.row.err{background:#fbeceb;border-radius:8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill input{display:none}.pill span{display:inline-block;padding:5px 13px;border:1px solid var(--ln);border-radius:20px;font-size:13px;cursor:pointer;background:#fff}
+.pill input:checked+span{background:var(--b);color:#fff;border-color:var(--b)}
+button,select,input[type=text],input[type=number],input[type=password],textarea{font:inherit;padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:#fff;color:var(--t)}
+select,input[type=text],input[type=number],input[type=password],textarea{width:100%;margin:4px 0 10px}
+button{background:var(--b);color:#fff;border:0;cursor:pointer}button.s{background:var(--soft);color:var(--b)}button:disabled{opacity:.5}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.msg{color:var(--er);font-size:14px;min-height:20px}
+.chk{display:block;padding:6px 0}.chk input{margin-inline-end:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.kpi{text-align:center}.kpi b{font-size:28px;color:var(--b);display:block}
+.cv{position:relative;width:100%}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--ln);padding:6px;text-align:right}
+.tw{overflow-x:auto}.rk{display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--ln);border-radius:10px;cursor:pointer;background:#fff}.rk:has(input:checked){background:var(--soft);border-color:var(--b);font-weight:700}.rk input{margin-inline-end:10px;accent-color:var(--b)}.chk input{accent-color:var(--b)}a{color:var(--b);cursor:pointer}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const D={"title": "استبيان تقييم جودة التكوين", "intro": "يهدف هذا الاستبيان إلى جمع آراء المتكونين حول جودة التكوين، وأداء المكونين، ومحتوى المقاييس، والتنظيم والجانب التطبيقي. تستعمل النتائج لتحسين البرامج التكوينية وظروف تنفيذها.", "inst": "يرجى وضع علامة (☒) أمام التقدير الذي يعبر عن رأيكم في كل عبارة. وفي الأسئلة الختامية يمكن اختيار إجابة واحدة أو أكثر. الاستبيان مخصص لجمع الآراء، ولا يهدف إلى تقييم المتكون أو الحكم على كفاءته.", "inst_name": "معهد تكوين موظفي قطاع التربية الوطنية – ابن رشد - تيارت", "period": "من: 08 نوفمبر 2026 إلى: 19 نوفمبر 2026", "info": [{"k": "rank", "label": "الرتبة", "opts": ["مدير مدرسة ابتدائية", "مدير متوسطة", "مشرف عام للتربية", "مشرف رئيسي للتربية", "مشرف التربية", "مفتش التعليم الابتدائي تخصص لغة عربية", "مفتش التعليم الابتدائي تخصص لغة فرنسية", "مفتش التعليم الابتدائي تخصص لغة أمازيغية", "مفتش التعليم الابتدائي تخصص إدارة المدارس الابتدائية"]}, {"k": "nature", "label": "طبيعة التكوين", "opts": ["تكوين نظري", "تكوين تطبيقي", "تكوين نظري وتطبيقي"]}], "axes": [{"id": "P2", "title": "الجزء الثاني: تقييم جودة التكوين بصفة عامة", "desc": "المحور الأول: جودة التكوين والتنظيم العام", "items": ["مدى استجابة التكوين للاحتياجات المهنية المرتبطة بالرتبة أو التخصص.", "مدى وضوح الأهداف التكوينية منذ بداية الدورة.", "مدى تناسب محتوى التكوين مع طبيعة المهام والمسؤوليات المهنية المستقبلية.", "مدى التوازن بين الجانب النظري والجانب التطبيقي.", "مدى ترابط المقاييس التكوينية وتكاملها فيما بينها.", "مدى احترام البرنامج التكويني للرزنامة الزمنية المحددة.", "مدى كفاية المدة الزمنية المخصصة للتكوين.", "مدى ملاءمة الحجم الساعي المخصص لكل مقياس.", "مدى تنوع طرائق وأساليب التكوين.", "مدى توظيف الحالات الواقعية والوضعيات المهنية في التكوين.", "مدى توفر الوسائل والموارد التعليمية والوثائق الضرورية.", "مدى ملاءمة ظروف الاستقبال والإقامة والإطعام والتجهيزات، عند الاقتضاء.", "مدى فعالية التنظيم الإداري والتنسيق خلال فترة التكوين.", "مدى الاستفادة الإجمالية من الدورة التكوينية.", "مدى استعدادك لتوصية زملائك بالاستفادة من هذا التكوين."]}, {"id": "P3", "title": "الجزء الثالث: تقييم أداء المكونين", "desc": "المحور الثاني: كفاءة المكون وأداؤه", "items": ["مدى تمكن المكون من موضوع المقياس من الناحية العلمية والمعرفية.", "مدى امتلاك المكون للخبرة المهنية والميدانية في مجال تخصصه.", "مدى وضوح الأهداف التي يسعى المكون إلى تحقيقها خلال الحصص.", "مدى قدرة المكون على تبسيط المعلومات وشرح المفاهيم المعقدة.", "مدى تسلسل الأفكار وتنظيم المحتوى أثناء تقديم الدروس.", "مدى ربط المعارف النظرية بالتطبيقات والممارسات المهنية.", "مدى توظيف أمثلة واقعية من بيئة العمل في شرح الدروس.", "مدى تنويع المكون لأساليب وطرائق التدريس والتكوين.", "مدى تشجيع المكون على الحوار والمناقشة وتبادل الخبرات.", "مدى اهتمام المكون بأسئلة المتكونين واستفساراتهم.", "مدى احترام المكون للوقت المخصص للحصص.", "مدى قدرة المكون على إدارة الحصة وتحقيق أهدافها.", "مدى موضوعية المكون في التعامل مع المتكونين واحترام آرائهم.", "مدى جودة الوثائق والدعامات والوسائل التعليمية التي يوفرها المكون.", "مدى اعتماد المكون على أساليب تقويم مناسبة لقياس الاستيعاب.", "مدى تقديم المكون لتغذية راجعة وتصويبات تساعد على تحسين التعلم.", "مدى مساهمة المكون في تحفيز المتكونين على البحث والتطوير الذاتي.", "التقدير العام لأداء المكون خلال تقديم المقياس."]}, {"id": "P5", "title": "الجزء الخامس: تقييم الجانب التطبيقي والتربص الميداني", "desc": "", "items": ["مدى ارتباط التربص الميداني بأهداف التكوين.", "مدى ملاءمة مكان التربص لطبيعة الرتبة أو التخصص.", "مدى تنوع الوضعيات المهنية التي أتيحت للمتكون خلال التربص.", "مدى إتاحة الفرصة للمتكون لممارسة المهام المهنية فعلياً.", "مدى كفاءة المؤطرين المشرفين على التربص.", "مدى توفر التوجيه والمرافقة أثناء التربص.", "مدى الربط بين المعارف النظرية والممارسة الميدانية.", "مدى كفاية المدة الزمنية المخصصة للتربص.", "مدى الاستفادة من التربص في فهم واقع المهنة ومتطلباتها.", "التقدير العام لجودة التربص التطبيقي."]}, {"id": "P6", "title": "الجزء السادس: التقييم الإجمالي للدورة التكوينية", "desc": "المحور الخامس: الانطباع العام", "items": ["كيف تقيم جودة التكوين الذي تلقيته بصفة عامة؟", "إلى أي مدى استجاب التكوين لتوقعاتك المهنية؟", "كيف تقيم مستوى المكونين الذين أشرفوا على التكوين؟", "كيف تقيم محتوى المقاييس التكوينية؟", "كيف تقيم التوازن بين الجانب النظري والتطبيقي؟", "كيف تقيم التنظيم العام للدورة التكوينية؟", "كيف تقيم المدة الزمنية الإجمالية للتكوين؟", "هل ترى أن التكوين أضاف قيمة حقيقية إلى مسارك المهني؟", "هل ترى ضرورة إعادة النظر في بعض المقاييس أو أساليب تقديمها؟", "هل توصي بإعادة اعتماد هذا البرنامج التكويني مستقبلاً؟"]}], "mAxis": {"title": "الجزء الرابع: تقييم المقاييس التكوينية", "desc": "", "items": ["مدى ارتباط المقياس بالمهام المهنية الخاصة بالرتبة أو التخصص.", "مدى وضوح الأهداف التكوينية للمقياس.", "مدى ملاءمة محتوى المقياس لاحتياجات المتكونين.", "مدى حداثة المعلومات والمعارف المقدمة في المقياس.", "مدى دقة المعلومات العلمية والمهنية الواردة في المقياس.", "مدى شمولية المحتوى لمختلف جوانب المقياس.", "مدى تنظيم المحاور وتسلسلها المنطقي.", "مدى التوازن بين الجانب النظري والجانب التطبيقي.", "مدى ارتباط المحتوى بالتشريعات والنصوص التنظيمية السارية، عند الاقتضاء.", "مدى تضمين المقياس لوضعيات مهنية واقعية.", "مدى إسهام المقياس في معالجة المشكلات المهنية التي قد تواجه المتكون.", "مدى ملاءمة الأنشطة التطبيقية والأعمال الموجهة لمحتوى المقياس.", "مدى ملاءمة الحجم الساعي المخصص للمقياس مقارنة بحجم محتواه.", "مدى ملاءمة الوثائق والمراجع المعتمدة في المقياس.", "مدى تكامل المقياس مع بقية المقاييس التكوينية.", "مدى مناسبة طرق التقويم المعتمدة في المقياس لأهدافه.", "مدى القيمة المضافة التي حققها المقياس في تكوين المتكون.", "التقدير العام لجودة المقياس."]}, "open": [{"q": "ما أكثر الجوانب إيجابية التي ميزت التكوين؟", "opts": ["جودة المحتوى العلمي والمعرفي للمقاييس التكوينية.", "كفاءة المكونين وخبرتهم العلمية والمهنية.", "الربط بين المعارف النظرية والتطبيقات الميدانية.", "تنوع أساليب وطرائق التكوين والتفاعل داخل الأقسام.", "التنظيم الجيد والظروف الملائمة لسير التكوين."]}, {"q": "ما أبرز النقائص التي لاحظتها خلال فترة التكوين؟", "opts": ["ضعف الربط بين المحتوى النظري والممارسة المهنية.", "عدم كفاية المدة الزمنية المخصصة للتكوين.", "وجود تكرار أو تداخل بين بعض المقاييس التكوينية.", "ضعف التنويع في طرائق وأساليب تقديم الدروس.", "نقائص في التنظيم أو الوسائل والتجهيزات وظروف التكوين."]}, {"q": "ما المقاييس التي ترى أنها كانت أكثر فائدة بالنسبة لك؟", "opts": ["المقاييس ذات الطابع التشريعي والقانوني والتنظيمي.", "المقاييس ذات الطابع العلمي والمعرفي والتخصصي.", "المقاييس ذات الطابع الإداري والتسييري والقيادي.", "المقاييس ذات الطابع البيداغوجي والتطبيقي والمهني.", "المقاييس ذات الطابع الرقمي والتكنولوجي والاتصالي."]}, {"q": "ما المقاييس التي ترى أنها تحتاج إلى مراجعة أو تطوير؟", "opts": ["المقاييس التي لا ترتبط بشكل كافٍ بالمهام المهنية للرتبة أو التخصص.", "المقاييس التي يغلب عليها الجانب النظري على حساب التطبيقي.", "المقاييس التي تتضمن محتويات مكررة أو متداخلة مع مقاييس أخرى.", "المقاييس التي تحتاج إلى تحيين معارفها ومضامينها ومراجعها.", "المقاييس التي لا تتناسب أحجامها الساعية مع محتوياتها وأهدافها."]}, {"q": "ما الجوانب التي ترى أنها تحتاج إلى تحسين في أداء المكونين؟", "opts": ["تعزيز التمكن العلمي والتخصصي للمكونين.", "تدعيم الخبرة المهنية والميدانية لدى المكونين.", "تحسين أساليب الشرح والتبسيط وتوصيل المعلومات.", "زيادة توظيف التطبيقات العملية والوضعيات المهنية الواقعية.", "تعزيز التفاعل والحوار والتواصل مع المتكونين وتقديم التغذية الراجعة."]}, {"q": "ما الموضوعات أو المحاور التي ترى ضرورة إضافتها إلى البرنامج التكويني؟", "opts": ["محاور إضافية في التشريع والتنظيمات القانونية المرتبطة بالرتبة أو التخصص.", "محاور إضافية في التطبيقات المهنية ودراسة الوضعيات الواقعية.", "محاور إضافية في القيادة والتسيير واتخاذ القرار وحل المشكلات.", "محاور إضافية في الرقمنة والذكاء الاصطناعي وتوظيف التكنولوجيا.", "محاور إضافية في التواصل المهني والبحث والتطوير المستمر."]}, {"q": "ما اقتراحاتك لتحسين جودة التكوين مستقبلاً؟", "opts": ["إعادة النظر في محتوى المقاييس التكوينية وتكييفها مع الاحتياجات المهنية.", "زيادة الحجم الساعي المخصص للتطبيقات والتربصات الميدانية.", "تحسين اختيار المكونين وفق الكفاءة العلمية والخبرة المهنية والتخصص.", "تطوير أساليب التكوين واعتماد الورشات والمحاكاة ودراسة الحالات المهنية.", "تحسين ظروف التكوين والتنظيم الإداري والوسائل والتجهيزات."]}]};
+const API_URL='https://script.google.com/macros/s/AKfycbxt02YpLmziJhs126-k-RrdPOP6uMlX0hHl3V9PXz2RNK0ld6KuRLsRZi2y3aI_u0Dq/exec'; // رابط Apps Script (ينتهي بـ /exec)
+const NOAPI=API_URL.startsWith('PASTE');
+const api=(action,p)=>fetch(API_URL,{method:'POST',body:JSON.stringify({action,...p})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'خطأ غير معروف');return j.data});
+const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SC=[[5,'ممتاز'],[4,'جيد'],[3,'مقبول'],[2,'متوسط'],[1,'دون المستوى'],[0,'غير معني']];
+const COL={5:'#4a9a7c',4:'#a5d1a0',3:'#f0d783',2:'#eba972',1:'#d9776b'};
+const APP=$('#app');let uid=0;
+let info={},ans={},measures=[],open={},notes='',steps=[],cur=0;
+
+/* ---------- الاستبيان ---------- */
+function home(){APP.innerHTML='';const c=el('div','card');
+c.innerHTML=`<h1>${esc(D.title)}</h1><p class="m">${esc(D.intro)}</p><p>${esc(D.inst)}</p>`;
+const b=el('button',null,'ابدأ الاستبيان');b.onclick=()=>{buildSteps();cur=0;show()};
+const a=el('a',null,'لوحة الإحصائيات (للمشرف)');a.onclick=admin;
+const f=el('div','m');f.style.marginTop='14px';f.append(a);c.append(b,f);APP.append(c)}
+
+function rate(items,store,pre){const w=el('div');const u=++uid;
+items.forEach((t,i)=>{const k=pre+'_'+(i+1),r=el('div','row');r.dataset.k=k;r.append(el('div',null,(i+1)+'. '+esc(t)));
+const o=el('div','opts');SC.forEach(([v,l])=>{const lb=el('label','pill'),inp=el('input');inp.type='radio';inp.name=u+k;inp.checked=store[k]===v;
+inp.onchange=()=>{store[k]=v;r.classList.remove('err')};lb.append(inp,el('span',null,l));o.append(lb)});r.append(o);w.append(r)});return w}
+function validRate(root,store,pre,n){let first=null;for(let i=1;i<=n;i++){if(store[pre+'_'+i]===undefined){const r=root.querySelector(`[data-k="${pre}_${i}"]`);r.classList.add('err');first=first||r}}
+if(first){first.scrollIntoView({behavior:'smooth',block:'center'});return 'يرجى الإجابة عن جميع العبارات (يمكن اختيار «غير معني»).'}return ''}
+
+function axisStep(ax){return{title:ax.title,desc:ax.desc,render(r){r.append(rate(ax.items,ans,ax.id))},valid:r=>validRate(r,ans,ax.id,ax.items.length)}}
+const infoStep={title:'الجزء الأول: المعلومات العامة',desc:'',render(r){
+r.append(el('p',null,`<b>معهد التكوين:</b> ${esc(D.inst_name)}<br><b>فترة التكوين:</b> ${esc(D.period)}`));
+D.info.forEach(f=>{r.append(el('h3',null,f.k=='rank'?'اختر رتبتك أولا:':esc(f.label)));
+if(f.k=='rank'){const u=++uid;f.opts.forEach(o=>{const lb=el('label','rk'),i=el('input');i.type='radio';i.name='rk'+u;i.checked=info.rank===o;i.onchange=()=>info.rank=o;lb.append(i,document.createTextNode(o));r.append(lb)});return}
+const s=el('select');s.innerHTML='<option value="">— اختر —</option>'+f.opts.map(o=>`<option${info[f.k]===o?' selected':''}>${esc(o)}</option>`).join('');s.onchange=()=>info[f.k]=s.value;r.append(s)})},
+valid:()=>D.info.every(f=>info[f.k])?'':'يرجى اختيار الرتبة وطبيعة التكوين.'};
+const countStep={title:'الجزء الرابع: تقييم المقاييس التكوينية',desc:'أدخل عدد المقاييس التي درستها، ثم سيُعرض عليك نفس الجدول لكل مقياس على حدة.',render(r){
+r.append(el('label',null,'عدد المقاييس التي درستها:'));const i=el('input');i.type='number';i.min=1;i.max=20;i.value=measures.length||'';i.oninput=()=>i.dataset.v=i.value;i.dataset.v=i.value;i.id='cnt';r.append(i)},
+valid(){const n=+$('#cnt').value;return n>=1&&n<=20&&Number.isInteger(n)?'':'أدخل عددا صحيحا بين 1 و 20.'},
+onNext(){const n=+$('#cnt').value;while(measures.length<n)measures.push({name:'',trainer:'',ans:{}});measures.length=n;buildSteps()}};
+function measureStep(i){const m=measures[i];return{title:`${D.mAxis.title} — المقياس ${i+1} من ${measures.length}`,desc:D.mAxis.desc,render(r){
+r.append(el('label',null,'اسم المقياس (إجباري):'));const a=el('input');a.type='text';a.value=m.name;a.oninput=()=>m.name=a.value;a.id='mn';r.append(a);
+r.append(el('label',null,'اسم المكون (اختياري):'));const b=el('input');b.type='text';b.value=m.trainer;b.oninput=()=>m.trainer=b.value;r.append(b);
+r.append(rate(D.mAxis.items,m.ans,'M'))},
+valid(r){if(!m.name.trim()){$('#mn').focus();return 'يرجى كتابة اسم المقياس.'}return validRate(r,m.ans,'M',D.mAxis.items.length)}}}
+const openStep={title:'الجزء السابع: الملاحظات والاقتراحات',desc:'يمكن اختيار إجابة واحدة أو أكثر لكل سؤال.',render(r){
+D.open.forEach((q,qi)=>{const k='Q'+(qi+1);r.append(el('h3',null,esc(q.q)));open[k]=open[k]||[];
+q.opts.concat(['أخرى']).forEach((o,oi)=>{const lb=el('label','chk'),c=el('input');c.type='checkbox';c.checked=open[k].includes(oi+1);
+c.onchange=()=>{const s=new Set(open[k]);c.checked?s.add(oi+1):s.delete(oi+1);open[k]=[...s];if(oi==q.opts.length)ot.style.display=c.checked?'':'none'};lb.append(c,document.createTextNode(o));r.append(lb)});
+const ot=el('input');ot.type='text';ot.placeholder='يرجى التحديد';ot.value=open[k+'_o']||'';ot.style.display=open[k].includes(q.opts.length+1)?'':'none';ot.oninput=()=>open[k+'_o']=ot.value;r.append(ot)});
+r.append(el('h3',null,'ملاحظات إضافية (اختياري)'));const t=el('textarea');t.rows=4;t.value=notes;t.oninput=()=>notes=t.value;r.append(t)},valid:()=>''};
+
+function buildSteps(){steps=[infoStep,axisStep(D.axes[0]),axisStep(D.axes[1]),countStep];measures.forEach((_,i)=>steps.push(measureStep(i)));steps.push(axisStep(D.axes[2]),axisStep(D.axes[3]),openStep)}
+function show(){APP.innerHTML='';const s=steps[cur],c=el('div','card');
+c.innerHTML=`<div class="m">الخطوة ${cur+1} من ${steps.length}</div><div class="bar"><i style="width:${(cur+1)/steps.length*100}%"></i></div><h2>${esc(s.title)}</h2><p class="m">${esc(s.desc||'')}</p>`;
+const body=el('div');s.render(body);c.append(body);const msg=el('div','msg');c.append(msg);
+const nav=el('div','nav'),p=el('button','s','السابق'),n=el('button',null,cur==steps.length-1?'إرسال الإجابات':'التالي');p.disabled=!cur;
+p.onclick=()=>{cur--;show();scrollTo(0,0)};
+n.onclick=()=>{const e=s.valid(body);if(e){msg.textContent=e;return}if(s.onNext)s.onNext();if(cur==steps.length-1)return send(n,msg);cur++;show();scrollTo(0,0)};
+nav.append(p,n);c.append(nav);APP.append(c)}
+function send(btn,msg){btn.disabled=true;msg.textContent='جارٍ الإرسال…';
+const payload={info,ans,open:Object.assign({},open),notes,measures};
+if(NOAPI){msg.textContent='وضع المعاينة: ضع رابط Apps Script في API_URL ليعمل الإرسال.';btn.disabled=false;return}
+api('submit',{payload}).then(()=>{APP.innerHTML='<div class="card"><h1>شكرا لمساهمتكم</h1><p>تم تسجيل إجاباتكم بنجاح.</p></div>'}).catch(e=>{msg.textContent='تعذر الإرسال، تحقق من الاتصال وأعد المحاولة. ('+e.message+')';btn.disabled=false})}
+
+/* ---------- لوحة الإحصائيات ---------- */
+Chart.defaults.font.family='Tajawal,Tahoma,sans-serif';const ch={};const mk=(id,cfg)=>{if(ch[id])ch[id].destroy();ch[id]=new Chart(document.getElementById(id),cfg)};
+const pct=x=>(Math.round(x*10)/10)+'%';
+function admin(){APP.innerHTML='';const c=el('div','card');c.innerHTML='<h2>لوحة الإحصائيات</h2><p class="m">أدخل كلمة مرور المشرف.</p><input type="password" id="pw"><div class="msg" id="am"></div>';
+const b=el('button',null,'دخول'),h=el('button','s','رجوع');h.style.marginInlineStart='8px';h.onclick=home;
+b.onclick=()=>{if(NOAPI){$('#am').textContent='ضع رابط Apps Script في API_URL أولا.';return}$('#am').textContent='جارٍ التحميل…';
+api('data',{pwd:$('#pw').value}).then(dash).catch(e=>$('#am').textContent=e.message)};c.append(b,h);APP.append(c)}
+const cnt=(rows,pre,i)=>{const c=[0,0,0,0,0,0];rows.forEach(r=>{const v=+r[pre+'_'+i];if(v>=1&&v<=5)c[v]++});const n=c[1]+c[2]+c[3]+c[4]+c[5];return{c,n,mean:n?(c[1]+2*c[2]+3*c[3]+4*c[4]+5*c[5])/n:0,sat:n?(c[4]+c[5])/n*100:0}};
+const pool=(rows,pre,N)=>{const t={c:[0,0,0,0,0,0],n:0};for(let i=1;i<=N;i++){const s=cnt(rows,pre,i);s.c.forEach((v,j)=>t.c[j]+=v);t.n+=s.n}t.mean=t.n?(t.c[1]+2*t.c[2]+3*t.c[3]+4*t.c[4]+5*t.c[5])/t.n:0;t.sat=t.n?(t.c[4]+t.c[5])/t.n*100:0;return t};
+const norm=s=>String(s).trim().replace(/\s+/g,' ');
+function dash(d){const R=d.r,M=d.m;APP.innerHTML='';
+const axes=D.axes.map(a=>({...a,N:a.items.length,rows:R,pre:a.id})).concat([{title:D.mAxis.title,N:D.mAxis.items.length,rows:M,pre:'M',items:D.mAxis.items}]);
+const names=[...new Set(M.map(r=>norm(r['المقياس'])))].filter(Boolean);
+const h=el('div');h.innerHTML=`<div class="grid"><div class="card kpi"><b>${R.length}</b>عدد المجيبين</div><div class="card kpi"><b>${M.length}</b>عدد تقييمات المقاييس</div><div class="card kpi"><b>${names.length}</b>عدد المقاييس المختلفة</div></div>
+<div class="card"><h2>1) توزيع المجيبين (النسب المئوية)</h2><div class="grid"><div><canvas id="c_rank"></canvas></div><div><canvas id="c_nature"></canvas></div></div></div>
+<div class="card"><h2>2) درجة الرضا حسب المحاور</h2><p class="m">درجة الرضا = المتوسط ÷ 5. نسبة الرضا = نسبة «ممتاز + جيد». (يُستثنى «غير معني»)</p><div class="cv"><canvas id="c_ax"></canvas></div><div class="tw"><table id="t_ax"></table></div></div>
+<div class="card"><h2>3) تفاصيل كل جزئية من الاستبيان</h2><select id="sel"></select><div class="cv"><canvas id="c_it"></canvas></div><div class="tw"><table id="t_it"></table></div></div>
+<div class="card"><h2>4) مقارنة المقاييس</h2><div class="cv"><canvas id="c_ms"></canvas></div></div>
+<div class="card"><h2>5) الأسئلة الختامية (نسبة المجيبين الذين اختاروا كل إجابة)</h2><div id="oq"></div></div>`;APP.append(h);
+const bk=el('button','s','خروج');bk.onclick=home;APP.append(bk);
+const P=['#2f6f73','#7fb99a','#eba972','#8a9fd1','#d9776b','#a5d1a0','#b8aa9a','#c78fb0','#e0c36a'];
+[['c_rank','الرتبة'],['c_nature','طبيعة التكوين']].forEach(([id,k])=>{const m={};R.forEach(r=>{if(r[k])m[r[k]]=(m[r[k]]||0)+1});const e=Object.entries(m);
+mk(id,{type:'doughnut',data:{labels:e.map(([a,b])=>`${a} (${pct(b/R.length*100)})`),datasets:[{data:e.map(x=>x[1]),backgroundColor:P}]},options:{plugins:{title:{display:true,text:k},legend:{position:'bottom',labels:{font:{size:11}}}}}})});
+const st=axes.map(a=>({t:a.title,s:pool(a.rows,a.pre,a.N)}));
+mk('c_ax',{type:'bar',data:{labels:st.map(x=>x.t.replace(/^.*?:\s*/,'')),datasets:[{label:'درجة الرضا %',data:st.map(x=>+(x.s.mean/5*100).toFixed(1)),backgroundColor:'#2f6f73'},{label:'نسبة ممتاز+جيد %',data:st.map(x=>+x.s.sat.toFixed(1)),backgroundColor:'#7fb99a'}]},options:{scales:{y:{max:100,beginAtZero:true}}}});
+$('#t_ax').innerHTML='<tr><th>المحور</th><th>عدد الإجابات</th><th>المتوسط /5</th><th>درجة الرضا</th><th>ممتاز+جيد</th></tr>'+st.map(x=>`<tr><td>${esc(x.t)}</td><td>${x.s.n}</td><td>${x.s.mean.toFixed(2)}</td><td>${pct(x.s.mean/5*100)}</td><td>${pct(x.s.sat)}</td></tr>`).join('');
+const sel=$('#sel');sel.innerHTML=D.axes.map((a,i)=>`<option value="A${i}">${esc(a.title)}</option>`).join('')+`<option value="M*">${esc(D.mAxis.title)} — كل المقاييس</option>`+names.map((n,i)=>`<option value="M${i}">المقياس: ${esc(n)}</option>`).join('');
+function items(){const v=sel.value;let rows,pre,its;if(v[0]=='A'){const a=D.axes[+v.slice(1)];rows=R;pre=a.id;its=a.items}else{rows=v=='M*'?M:M.filter(r=>norm(r['المقياس'])==names[+v.slice(1)]);pre='M';its=D.mAxis.items}
+const S=its.map((_,i)=>cnt(rows,pre,i+1));
+mk('c_it',{type:'bar',data:{labels:its.map((_,i)=>i+1),datasets:[5,4,3,2,1].map(l=>({label:SC.find(s=>s[0]==l)[1],backgroundColor:COL[l],data:S.map(s=>s.n?+(s.c[l]/s.n*100).toFixed(1):0)}))},options:{indexAxis:'y',scales:{x:{stacked:true,max:100},y:{stacked:true}},plugins:{title:{display:true,text:'توزيع الإجابات % لكل عبارة (رقم العبارة على المحور)'}}}});
+$('#c_it').parentNode.style.height=Math.max(300,its.length*26+90)+'px';$('#c_it').parentNode.style.height=Math.max(300,its.length*26+90)+'px';
+$('#t_it').innerHTML='<tr><th>#</th><th>العبارة</th><th>n</th><th>المتوسط</th><th>الرضا</th><th>ممتاز+جيد</th></tr>'+S.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(its[i])}</td><td>${s.n}</td><td>${s.mean.toFixed(2)}</td><td>${pct(s.mean/5*100)}</td><td>${pct(s.sat)}</td></tr>`).join('')}
+sel.onchange=items;items();
+const ms=names.map(n=>({n,s:pool(M.filter(r=>norm(r['المقياس'])==n),'M',D.mAxis.items.length),k:M.filter(r=>norm(r['المقياس'])==n).length})).sort((a,b)=>b.s.mean-a.s.mean);
+$('#c_ms').parentNode.style.height=Math.max(260,ms.length*44+90)+'px';
+mk('c_ms',{type:'bar',data:{labels:ms.map(x=>`${x.n} (${x.k})`),datasets:[{label:'درجة الرضا %',data:ms.map(x=>+(x.s.mean/5*100).toFixed(1)),backgroundColor:'#2f6f73'},{label:'نسبة ممتاز+جيد %',data:ms.map(x=>+x.s.sat.toFixed(1)),backgroundColor:'#7fb99a'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{max:100,beginAtZero:true}}}});
+$('#c_ax').parentNode.style.height='340px';ch.c_ax.options.maintainAspectRatio=false;ch.c_ax.resize();
+D.open.forEach((q,qi)=>{const k='Q'+(qi+1),box=el('div');box.innerHTML=`<h3>${esc(q.q)}</h3><div class="cv" style="height:${(q.opts.length+1)*38+60}px"><canvas id="o${qi}"></canvas></div>`;
+const oth=R.map(r=>r[k+'_other']).filter(Boolean);if(oth.length)box.append(el('div','m','إجابات «أخرى»: '+oth.map(esc).join(' • ')));$('#oq').append(box);
+const c=q.opts.concat(['أخرى']).map((_,oi)=>R.filter(r=>String(r[k]).split(',').includes(String(oi+1))).length);
+mk('o'+qi,{type:'bar',data:{labels:q.opts.concat(['أخرى']).map(o=>o.length>60?o.slice(0,58)+'…':o),datasets:[{label:'% من المجيبين',data:c.map(v=>R.length?+(v/R.length*100).toFixed(1):0),backgroundColor:'#2f6f73'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{max:100,beginAtZero:true}},plugins:{legend:{display:false}}}})});
+const nt=R.map(r=>r.notes).filter(Boolean);if(nt.length){const c=el('div','card');c.innerHTML='<h2>ملاحظات إضافية</h2>'+nt.map(x=>`<p>• ${esc(x)}</p>`).join('');APP.insertBefore(c,bk)}}
+home();
+</script></body></html>
